@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<!-- saved from url=(0054)file:///C:/Users/Admin/Downloads/gameso-diagram_3.html -->
+<html lang="pl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gameso — Diagram przepływu transakcji</title>
+<link href="./Gameso — Diagram przepływu transakcji_files/css2" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --border: #1e2128;
+    --border-light: #2a2f3a;
+    --text: #e8eaf0;
+    --muted: #5a6070;
+    --accent-eu: #3b82f6;
+    --accent-eu-glow: rgba(59,130,246,0.15);
+    --accent-noneu: #f59e0b;
+    --accent-noneu-glow: rgba(245,158,11,0.15);
+    --green: #10b981;
+    --purple: #8b5cf6;
+    --dgt: #06b6d4;
+    --operator: #6366f1;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; min-height: 100vh; padding: 40px 24px 60px; }
+
+  .header { text-align: center; margin-bottom: 48px; }
+  .header .label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-bottom: 12px; }
+  .header h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #e8eaf0 0%, #8b9ab0 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .header .subtitle { margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); }
+
+  /* PRICING BANNER */
+  .pricing-banner { max-width: 1200px; margin: 0 auto 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .pricing-banner, .grid { grid-template-columns: 1fr; } }
+  .pricing-box { border-radius: 12px; padding: 16px 20px; border: 1px solid var(--border); }
+  .pricing-box.eu { background: var(--accent-eu-glow); border-color: rgba(59,130,246,0.25); }
+  .pricing-box.noneu { background: var(--accent-noneu-glow); border-color: rgba(245,158,11,0.25); }
+  .pricing-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; color: var(--muted); }
+  .pricing-formula { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .f-base { background: #1e2430; color: #e8eaf0; padding: 5px 10px; border-radius: 6px; font-weight: 700; border: 1px solid var(--border-light); }
+  .f-op { color: var(--muted); font-size: 14px; font-weight: 700; }
+  .f-dgt { background: rgba(6,182,212,0.15); color: var(--dgt); padding: 5px 10px; border-radius: 6px; font-weight: 700; border: 1px solid rgba(6,182,212,0.25); }
+  .f-fee { background: rgba(99,102,241,0.15); color: var(--operator); padding: 5px 10px; border-radius: 6px; font-weight: 700; border: 1px solid rgba(99,102,241,0.25); }
+  .f-result { color: var(--green); font-weight: 700; font-size: 13px; }
+  .f-eq { color: var(--muted); font-size: 14px; }
+  .f-na { background: rgba(90,96,112,0.1); color: var(--muted); padding: 5px 10px; border-radius: 6px; font-weight: 600; border: 1px dashed var(--border); text-decoration: line-through; opacity: 0.5; }
+
+  /* GRID */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 1200px; margin: 0 auto; }
+  .scenario { border-radius: 16px; border: 1px solid var(--border); overflow: hidden; background: var(--surface); }
+  .scenario-header { padding: 20px 24px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+  .badge { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; }
+  .eu .scenario-header { background: var(--accent-eu-glow); }
+  .eu .badge { background: rgba(59,130,246,0.2); color: var(--accent-eu); border: 1px solid rgba(59,130,246,0.3); }
+  .noneu .scenario-header { background: var(--accent-noneu-glow); }
+  .noneu .badge { background: rgba(245,158,11,0.2); color: var(--accent-noneu); border: 1px solid rgba(245,158,11,0.3); }
+  .scenario-title { font-size: 16px; font-weight: 700; }
+  .scenario-body { padding: 24px; }
+
+  /* NODES */
+  .chain { display: flex; flex-direction: column; margin-bottom: 20px; }
+  .node { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 10px; border: 1px solid var(--border); background: #13161d; }
+  .node-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .node-info { flex: 1; }
+  .node-name { font-weight: 700; font-size: 13px; }
+  .node-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .node-tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; padding: 3px 7px; border-radius: 4px; font-weight: 600; letter-spacing: 0.05em; white-space: nowrap; }
+
+  .node-seller-eu .node-icon { background: rgba(59,130,246,0.15); }
+  .node-seller-noneu .node-icon { background: rgba(245,158,11,0.15); }
+  .node-dgt .node-icon { background: rgba(6,182,212,0.15); }
+  .node-client .node-icon { background: rgba(16,185,129,0.15); }
+
+  .tag-mor { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.2); }
+  .tag-seller { background: rgba(245,158,11,0.1); color: var(--accent-noneu); border: 1px solid rgba(245,158,11,0.2); }
+  .tag-buyer { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.2); }
+
+  /* ARROWS */
+  .arrow-connector { display: flex; align-items: flex-start; gap: 8px; padding: 2px 0; margin-left: 33px; }
+  .arrow-col { display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+  .arrow-stem { width: 2px; height: 18px; background: var(--border-light); }
+  .arrow-head { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--border-light); }
+  .arrow-text { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); padding: 3px 8px; background: #13161d; border: 1px solid var(--border); border-radius: 4px; margin-top: 4px; line-height: 1.5; }
+
+  /* OPERATOR BOX */
+  .operator-box { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; padding: 12px 14px; background: #0d0f14; border: 1px solid var(--border); border-left: 3px solid var(--operator); border-radius: 8px; }
+  .operator-box-title { font-size: 12px; font-weight: 700; color: #a5b4fc; }
+  .operator-box-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+
+  /* MONEY FLOW */
+  .money-flow { background: #0d0f14; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+  .money-flow-title { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
+  .money-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); gap: 6px; }
+  .money-row:last-child { border-bottom: none; }
+  .money-from { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; flex: 1.2; }
+  .money-arrow { color: var(--border-light); font-size: 11px; }
+  .money-to { font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; flex: 1.2; text-align: center; }
+  .money-amount { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+  .amount-x { background: rgba(16,185,129,0.1); color: var(--green); }
+  .amount-fee { background: rgba(99,102,241,0.1); color: var(--operator); }
+  .amount-dgt { background: rgba(6,182,212,0.1); color: var(--dgt); }
+  .amount-payout { background: rgba(245,158,11,0.1); color: var(--accent-noneu); }
+  .amount-na { background: var(--border); color: var(--muted); }
+
+  /* FACTS */
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fact { background: #0d0f14; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .fact-key { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .fact-val { font-size: 12px; font-weight: 700; }
+
+  /* LEGEND & WARNING */
+  .legend { max-width: 1200px; margin: 32px auto 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; }
+  .legend-title { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 14px; }
+  .legend-grid { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .warning { max-width: 1200px; margin: 16px auto 0; display: flex; align-items: flex-start; gap: 12px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); border-radius: 10px; padding: 14px 18px; }
+  .warning-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .warning-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #f87171; line-height: 1.7; }
+  .warning-text strong { color: #ef4444; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="label">Gameso · Technical Architecture</div>
+  <h1>Przepływ transakcji</h1>
+  <div class="subtitle">// seller_region = EU vs NON_EU</div>
+</div>
+
+<!-- PRICING FORMULAS -->
+<div class="pricing-banner">
+  <div class="pricing-box eu">
+    <div class="pricing-label">// cena końcowa dla klienta · EU</div>
+    <div class="pricing-formula">
+      <span class="f-base">cena sprzedawcy</span>
+      <span class="f-op">+</span>
+      <span class="f-dgt">marża DGT (np. 3%)</span>
+      <span class="f-op">+</span>
+      <span class="f-fee">platform fee (Y%)</span>
+      <span class="f-eq">=</span>
+      <span class="f-result">cena klienta</span>
+    </div>
+  </div>
+  <div class="pricing-box noneu">
+    <div class="pricing-label">// cena końcowa dla klienta · NON-EU</div>
+    <div class="pricing-formula">
+      <span class="f-base">cena sprzedawcy</span>
+      <span class="f-op">+</span>
+      <span class="f-na">DGT — brak</span>
+      <span class="f-op">+</span>
+      <span class="f-fee">platform fee (Y%)</span>
+      <span class="f-eq">=</span>
+      <span class="f-result">cena klienta</span>
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- EU -->
+  <div class="scenario eu">
+    <div class="scenario-header">
+      <span class="badge">Scenario A</span>
+      <span class="scenario-title">Sprzedawca z UE</span>
+    </div>
+    <div class="scenario-body">
+
+      <div class="chain">
+        <div class="node node-seller-eu">
+          <div class="node-icon">🏪</div>
+          <div class="node-info">
+            <div class="node-name">Sprzedawca UE</div>
+            <div class="node-sub">ustawia cenę bazową · wystawia listing</div>
+          </div>
+          <span class="node-tag tag-seller">seller_account</span>
+        </div>
+        <div class="arrow-connector">
+          <div class="arrow-col"><div class="arrow-stem"></div><div class="arrow-head"></div></div>
+          <div class="arrow-text">B2B · sprzedaje produkt do DGT · cena bazowa</div>
+        </div>
+        <div class="node node-dgt">
+          <div class="node-icon">🏢</div>
+          <div class="node-info">
+            <div class="node-name">DGT (Georgia)</div>
+            <div class="node-sub">odkupuje live · dodaje stałą marżę np. 3% · cena sprzedaży = baza × 1.03</div>
+          </div>
+          <span class="node-tag tag-mor">faktyczny sprzedawca</span>
+        </div>
+        <!-- DGT price calc box -->
+        <div style="margin-left:33px;margin-top:4px;margin-bottom:4px;">
+          <div style="display:inline-flex;align-items:center;gap:8px;background:#0d1419;border:1px solid rgba(6,182,212,0.25);border-radius:6px;padding:6px 12px;font-family:&#39;JetBrains Mono&#39;,monospace;font-size:11px;">
+            <span style="color:var(--muted);">cena klienta =</span>
+            <span style="color:#e8eaf0;font-weight:700;">baza</span>
+            <span style="color:var(--muted);">×</span>
+            <span style="color:var(--dgt);font-weight:700;">(1 + DGT%)</span>
+            <span style="color:var(--muted);">×</span>
+            <span style="color:var(--operator);font-weight:700;">(1 + Y%)</span>
+          </div>
+        </div>
+        <div class="arrow-connector">
+          <div class="arrow-col"><div class="arrow-stem"></div><div class="arrow-head"></div></div>
+          <div class="arrow-text">B2C · cena = baza × (1 + DGT%) × (1 + Y%) · sprzedawca na dok. = DGT</div>
+        </div>
+        <div class="node node-client">
+          <div class="node-icon">👤</div>
+          <div class="node-info">
+            <div class="node-name">Klient</div>
+            <div class="node-sub">płaci pełną cenę · dokument sprzedaży wystawia DGT</div>
+          </div>
+          <span class="node-tag tag-buyer">buyer</span>
+        </div>
+      </div>
+
+      <div class="operator-box">
+        <span style="font-size:18px;flex-shrink:0;">⚙️</span>
+        <div>
+          <div class="operator-box-title">Operator Platformy (Cypr) — payment_entity</div>
+          <div class="operator-box-sub">przyjmuje pełną kwotę od klienta · wypłaca sprzedawcy cenę bazową · rozlicza się z DGT (X%) · zatrzymuje platform_fee (Y%) · NIE jest faktycznym sprzedawcą</div>
+        </div>
+      </div>
+
+      <div class="money-flow">
+        <div class="money-flow-title">// przepływ środków</div>
+        <div class="money-row">
+          <span class="money-from">Klient</span>
+          <span class="money-arrow">→</span>
+          <span class="money-to" style="color:#a5b4fc;">Operator PSP</span>
+          <span class="money-amount amount-x">baza + X% + Y%</span>
+        </div>
+        <div class="money-row">
+          <span class="money-from">Operator</span>
+          <span class="money-arrow">→</span>
+          <span class="money-to" style="color:var(--accent-eu);">Sprzedawca UE</span>
+          <span class="money-amount amount-payout">cena bazowa</span>
+        </div>
+        <div class="money-row">
+          <span class="money-from">Operator ↔ DGT</span>
+          <span class="money-arrow">→</span>
+          <span class="money-to" style="color:var(--dgt);">DGT</span>
+          <span class="money-amount amount-dgt">marża DGT (X%)</span>
+        </div>
+        <div class="money-row">
+          <span class="money-from">Zostaje u Operatora</span>
+          <span class="money-arrow">=</span>
+          <span class="money-to" style="color:#a5b4fc;">platform_fee</span>
+          <span class="money-amount amount-fee">Y% (lub 0%)</span>
+        </div>
+      </div>
+
+      <div class="facts">
+        <div class="fact">
+          <div class="fact-key">faktyczny sprzedawca</div>
+          <div class="fact-val" style="color:var(--dgt);">DGT (Georgia)</div>
+        </div>
+        <div class="fact">
+          <div class="fact-key">payment_entity</div>
+          <div class="fact-val" style="color:var(--operator);">Operator (Cypr)</div>
+        </div>
+        <div class="fact">
+          <div class="fact-key">seller_account</div>
+          <div class="fact-val" style="color:var(--accent-eu);">Sprzedawca UE</div>
+        </div>
+        <div class="fact">
+          <div class="fact-key">łańcuch</div>
+          <div class="fact-val" style="color:var(--text);font-size:11px;">Seller → DGT → Klient</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NON-EU -->
+  <div class="scenario noneu">
+    <div class="scenario-header">
+      <span class="badge">Scenario B</span>
+      <span class="scenario-title">Sprzedawca spoza UE</span>
+    </div>
+    <div class="scenario-body">
+
+      <div class="chain">
+        <div class="node node-seller-noneu">
+          <div class="node-icon">🌍</div>
+          <div class="node-info">
+            <div class="node-name">Sprzedawca non-EU</div>
+            <div class="node-sub">ustawia cenę bazową · wystawia listing · formalny sprzedawca</div>
+          </div>
+          <span class="node-tag tag-mor">faktyczny sprzedawca</span>
+        </div>
+        <div class="arrow-connector">
+          <div class="arrow-col"><div class="arrow-stem"></div><div class="arrow-head"></div></div>
+          <div class="arrow-text">B2C · cena = baza + platform Y% · sprzedawca na dok. = Sprzedawca</div>
+        </div>
+        <div class="node node-client">
+          <div class="node-icon">👤</div>
+          <div class="node-info">
+            <div class="node-name">Klient</div>
+            <div class="node-sub">płaci pełną cenę · dokument sprzedaży wystawia Sprzedawca</div>
+          </div>
+          <span class="node-tag tag-buyer">buyer</span>
+        </div>
+      </div>
+
+      <!-- spacer to align -->
+      <div style="height:70px;"></div>
+
+      <div class="operator-box">
+        <span style="font-size:18px;flex-shrink:0;">⚙️</span>
+        <div>
+          <div class="operator-box-title">Operator Platformy (Cypr) — payment_entity</div>
+          <div class="operator-box-sub">przyjmuje pełną kwotę od klienta · wypłaca sprzedawcy cenę bazową · zatrzymuje platform_fee (Y%) · DGT nie uczestniczy w tej transakcji</div>
+        </div>
+      </div>
+
+      <div class="money-flow">
+        <div class="money-flow-title">// przepływ środków</div>
+        <div class="money-row">
+          <span class="money-from">Klient</span>
+          <span class="money-arrow">→</span>
+          <span class="money-to" style="color:#a5b4fc;">Operator PSP</span>
+          <span class="money-amount amount-x">baza + Y%</span>
+        </div>
+        <div class="money-row">
+          <span class="money-from">Operator</span>
+          <span class="money-arrow">→</span>
+          <span class="money-to" style="color:var(--accent-noneu);">Sprzedawca non-EU</span>
+          <span class="money-amount amount-payout">cena bazowa</span>
+        </div>
+        <div class="money-row" style="opacity:0.3;">
+          <span class="money-from">Operator ↔ DGT</span>
+          <span class="money-arrow">—</span>
+          <span class="money-to" style="color:var(--muted);">nie dotyczy</span>
+          <span class="money-amount amount-na">N/A</span>
+        </div>
+        <div class="money-row">
+          <span class="money-from">Zostaje u Operatora</span>
+          <span class="money-arrow">=</span>
+          <span class="money-to" style="color:#a5b4fc;">platform_fee</span>
+          <span class="money-amount amount-fee">Y% (lub 0%)</span>
+        </div>
+      </div>
+
+      <div class="facts">
+        <div class="fact">
+          <div class="fact-key">faktyczny sprzedawca</div>
+          <div class="fact-val" style="color:var(--accent-noneu);">Sprzedawca non-EU</div>
+        </div>
+        <div class="fact">
+          <div class="fact-key">payment_entity</div>
+          <div class="fact-val" style="color:var(--operator);">Operator (Cypr)</div>
+        </div>
+        <div class="fact">
+          <div class="fact-key">seller_account</div>
+          <div class="fact-val" style="color:var(--accent-noneu);">Sprzedawca non-EU</div>
+        </div>
+        <div class="fact">
+          <div class="fact-key">łańcuch</div>
+          <div class="fact-val" style="color:var(--text);font-size:11px;">Seller → Klient</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <div class="legend-title">// legenda · role w systemie</div>
+  <div class="legend-grid">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-eu);"></div><span><strong>seller_account</strong> — kto wystawił listing i ustawił cenę bazową</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div><span><strong>faktyczny sprzedawca</strong> — formalny sprzedawca widoczny na dokumentach klienta</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--operator);"></div><span><strong>payment_entity / Y%</strong> — Operator (Cypr), jedyny PSP, pobiera platform_fee</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--dgt);"></div><span><strong>DGT%</strong> — stała marża DGT (np. 3%) doliczana do ceny bazowej · cena klienta = baza × (1 + DGT%) × (1 + Y%)</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-noneu);"></div><span><strong>cena bazowa</strong> — kwota ustawiona przez sprzedawcę = jego payout po transakcji</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--purple);"></div><span><strong>Y% może być 0%</strong> — platform_fee konfigurowalny per sprzedawca / per produkt</span></div>
+  </div>
+</div>
+
+<div class="warning">
+  <div class="warning-icon">⚠️</div>
+  <div class="warning-text">
+    <strong>CRITICAL — najczęstszy błąd implementacyjny:</strong> Operator (payment_entity) NIE może być faktyczny sprzedawca. Nigdy nie mieszaj tych ról w kodzie.<br>
+    Operator przyjmuje <strong>całe</strong> (baza + X% + Y%) od klienta, następnie sam rozdziela środki: cena bazowa → sprzedawca, X% → rozliczenie z DGT (tylko EU), Y% → platform_fee u Operatora.
+  </div>
+</div>
+
+
+
+</body></html>
